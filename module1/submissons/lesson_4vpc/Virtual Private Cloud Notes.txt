@@ -1,0 +1,438 @@
+**Virtual Private Cloud Notes**
+
+**Problem Solved:**  
+
+Amazon VPC (Virtual Private Cloud) solves the problem of "the crowded playground" by giving a company its own secure, invisible digital fence inside the public cloud so their private data and computers stay safe from everyone else.  VPC overall solves: building a secure, customizable network like an on‑prem data center, but in AWS
+
+You need a **secure, isolated virtual network** in the cloud where you control IP ranges, routing, and access
+
+**Connection**
+
+VPC spans all of the Availability Zones (AZ) in the Region
+A Subnet spans on one Availability Zone (AZ) in the Region
+
+* Subnets solve: separating public vs. private resources  
+* NACLs solve: stateless subnet‑level traffic filtering  
+* Security Groups solve: stateful instance‑level firewalling and can have allow rules only 
+
+A VPC can be utilized to connect an on-premises network with the Cloud.  You can also use **Direct Connect** along with a VPC for the same results.
+
+
+
+Without a VPC:
+
+- Your servers would be on a shared network with everyone else.
+    
+- Anyone could try to reach them.
+    
+- You couldn’t control traffic, isolation, or security.
+    
+- You couldn’t design networks the way companies need (public/private zones, firewalls, routing).
+    
+
+**VPC fixes this by letting you build your own private network in the cloud**, with:
+
+- Your own IP ranges
+    
+- Your own subnets (public & private)
+    
+- Your own firewalls (Security Groups & NACLs)
+    
+- Your own routing rules
+    
+- Your own gateways (Internet Gateway, NAT Gateway, VPC Endpoints)
+    
+
+It’s like AWS hands you a blank neighborhood and says: **“Build your streets, houses, fences, and security gates however you want.”**
+
+Network Address Translation gateway (NAT Gateway) is managed by AWS
+
+**VPC Endpoint
+
+Enables your to privately connect your VPC to supported AWS services and VPC endpoint services powered by AWS Private Link without requiring an internet gateway, NAT device, VPN connection, or AWS Direct Connect connection.  Instances in your VPC do not require public IP addresses to communicate with resources in the service. Traffic between your VPC and the other service does not leave the Amazon network.
+
+**Types of VPC Endpoints
+
+**Interface Endpoint 
+
+Is an elastic network interface with a private IP address from the IP address range of your subnet that serves as an entry point for traffic destined to a supported service.  This endpoint is powered by AWS PrivateLink, a technology that enables your to privately access services by using private IP addresses.
+
+
+**Gateway Endpoint 
+
+Is a gateway that you specify as a target for a route in your route table for traffic destined to a supported AWS service.  The following AWS services are supported:  **S3 and Dynamo DB
+
+
+**CIDR
+
+**Classless Inter-Domain Routing -** a method for allocating IP addresses
+Used in **Security Groups** rules and AWS networking in general
+They help to define an IP address range:
+
+**Understanding CIDR - IPv4**
+
+a CIDR consists of two components
+**Base IP**
+Represents an IP contained in the range (XX.XX.XX.XX)
+**Ex.** 10.0.0.0, 192.168.0.0, ....
+
+**Subnet Mask**
+Defines how many bits can change in the IP
+Example : /0,/24,/32
+Can take two forms: 
+/8 - 255.0.0.0
+/16 - 255.255.0.0
+/24 - 255.255.255.0
+/32 - 255.255.255.255
+
+This how you can define which values can change from the base IP.
+The Subnet Mask basically allows part of the underlying IP to get additional next values from the base IP
+
+192.168.0.0/**32**=> allows for **1** IP (2^0) - 192.168.0.0
+192.168.0.0/**31**=> allows for **2** IP (2^1) - 192.168.0.0 -> 192.168.0.1
+192.168.0.0/**30**=> allows for **4** IP (2^2) - 192.168.0.0 -> 192.168.0.3
+192.168.0.0/**29**=> allows for **8** IP (2^3) - 192.168.0.0 -> 192.168.0.7
+
+192.168.0.0/**16**=> allows for **65,536** IP (2^16) - 192.168.0.0 -> 192.168.255.255
+
+0.0.0.0/0=> allows for **all IPs** - 0.0.0.0 -> 255.255.255.255
+
+**NOTE**
+
+Octets - XX (1ST). XX (2ND). XX (3RD). XX (4TH)
+
+An IP is made up of 4 octets
+
+**/32-** no octet can change
+**/24-** last octet can change
+**/16-** last 2 octets can change
+**/8-** last 3 octets can change
+**/0-** all octets can change
+
+ **Public vs. Private IP (IPv4)**
+
+The Internet Assigned Number Authority (IANA) established certain blocks of IPv4 addresses for the use of private (LAN) and public (Internet) addresses
+
+**Private IP** can only allow certain values:
+10.0.0.0 - 10.255.255.255 (10.0.0.0/8) - **in big networks**
+172.16.0.0 - 172.31.255.255 (172.16.0.0/12) - **AWS default VPC in that range**
+192.168.0.0 - 1922.168.255.255 (192.168.0.0/16) - **e.g., home networks**
+
+All the rest of the IP addresses on the Internet are Public
+
+**VPC in AWS - IPv4**
+**VPC=Virtual Private Cloud**
+You can have multiple VPCs in a AWS region  (max. 5 per region - soft limit)
+Max. CIDR per VPC is 5, for each CIDR:
+Min. size is /28 (16 IP addresses)
+Max. size is  /16 (65,536 IP addresses)
+VPC is private, only the Private IPv4 ranges are allowed:
+10.0.0.0 - 10.255.255.255 (10.0.0.0/8)
+
+Your VPC CIDR should NOT overlap with your other networks (e.g., corporate)
+
+**VPC - Subnet (IPv4)**
+AWS reserves **5 IP addressed (first 4 & last 1)** in each subnet
+These 5 IP addresses are not available for use and can't be assigned to an EC2 instance
+
+**Ex.** if CIDR block 10.0.0.0/24, then reserved IP addresses are:
+10.0.0.0 - Network Address
+10.0.0.1 - reserved by AWS for the VPC router
+10.0.0.2 -reserved by AWS for mapping to Amazon-provided DNS
+10.0.0.3 - reserved by AWS for the future use
+10.0.0.255 --Network Broadcast Address. AWS does not support broadcast in a VPC, therefore the address is reserved
+
+**Exam Tip** if you need 29 IP addresses for EC2 instances:
+You can't choose a subnet of size /27 (32 IP addresses, 32 - 5 = 27 < 29)
+You need to choose a subnet of size /26 (64 IP addresses, 64 -5 = 59 > 29)
+
+**Internet Gateway (IGW)**
+
+Allows resources (e.g., EC2 instances) in a VPC connect to the internet
+It scales horizontally and is highly available and redundant
+Must be created separately from a VPC
+One VPC can only be attached to one IGW and vice versa
+
+Internet Gateways on their own do not allow Internet access...
+Rout tables must also be edited!
+
+**Bastion Hosts**
+
+The bastion host is an EC2 instance that is named bastion host.  It is special because it is in a public subnet.  It has its own security group, called the bastion host security group.  There is also security group is in the private subnet.  The EC2 instance in the public subnet has access to the instance in the private subnet.  
+
+To gain access SSH through the bastion host (EC2 in the public subnet) to the EC2 instance in the private subnet.  It could be one or many EC2 instances.  
+
+It is a way for us to SSH into our private EC2 instances. The bastion is in the public subnet which is then connected to all other private subnets.  the bastion must be in the public subnet.
+
+**Bastion Host security group must allow** inbound from the internet on port 22 from restricted CIDR, for example the public CIDR of your corporation.  
+
+**Security Group of the EC2 Instances** must allow the Security Group of the Bastion Host, or the private IP of the Bastion host
+
+
+**NAT Instance** (obsolete)
+
+**NAT** = **Network Address Translation**
+Allows EC2 instances in private subnets to connect to the Internet
+
+Must be launched in a public subnet.  It must disable EC2 setting: **Source/destination Check**
+
+Must have Elastic IP attached to it.  Also the Route Tables must be configured to route traffic form private subnets to the NAT Instance
+
+Pre-configured Amazon Linux AMI is available
+Reach the end of standard support on 12/31/2020
+
+Not highly available / resilient setup out of the box.
+You will need to create an ASG in muti-AZ + resilient user-data script
+
+Internet traffic bandwidth depends on EC2 instance type 
+You must manage Security Groups & rules:
+
+Inbound
+Allow HTTP / HTTPS traffic coming from Private Subnets
+Allow SSH from your home network (access is provided through Internet Gateway)
+Outbound:
+Allow HTTP / HTTPS traffic to the Internet
+
+**NAT Gateways**
+
+AWS-managed NAT, higher bandwidth, high availability, no administration
+Pay per hour for usage an bandwidth
+NATGW is created in a specific Availability Zone, used an Elastic IP
+Can't ne used by EC2 instance in the same subnet (only from other subnets)
+Requires an IGW (Private Subnet => NATGW => IGW)
+5 Gbps of bandwidth with automatic scaling up to 100 Gbps
+No Security Groups to manage / required
+
+**NAT Gateway with High Availability**
+
+NAT Gateway is resilient within a  single Availability Zone
+
+Must create multiple NAT Gateways in multiple AZs for fault-tolerance
+
+There is no cross-AZ failover needed because if an AZ goes down it doesn't need NAT
+
+**Regional NAT Gateway** (RNAT)
+
+Highly available NAT Gateway associated with VPC
+RNAT has its own route tables.  Eliminating the need for per-AZ deployments (shared across AZs)
+
+You don't need to create Public Subnets in your VPC to host RNAT
+Automatically detects resources in a new AZ and expands to this AZ.
+
+**Network Access Control List (NACL)**
+
+NACL are like a firewall which control traffic from and to subnets
+
+One NACL per subnet, new subnets are assigned the Default NACL
+
+You define NACL Rules:
+Rules have a number (1-32766), higher precedence with a lower number
+First rule match will drive the decision
+Ex. if you define # 100 ALLOW 10.0.0.10.32 and #200 DENY 10.0.0.1.32, the IP address will be allowed because 100 has a higher precedence over 200
+The last rule is an asterisk and denies a request in case of no rule match
+AWS recommends adding rules by increment of 100
+Newly created NACLs will deny everything by default
+NACL are a great way of blocking a specific IP address at the subnet level
+
+**Default NACL**
+Accepts everything inbound / outbound with the subnets it's associated with
+Do NOT modify the Default NACL, instead create custom NACLs
+
+**Ephemeral Ports**
+For any two endpoints to establish a connection, they must use ports
+Clients connect to a defined port, and expect a response on an **ephemeral port**
+different Operating Systems use different port ranges, examples:
+IAVA & MS Windows 10 - 49152 - 65535
+Many Linux Kernels = 32768 - 60999
+
+**Security Group vs. NACL**
+
+**Security Group**                                                                    **NACL**
+Operates at the instance level                                              Operates at the subnet level
+Supports allow rules only                                                     Supports allow rules and deny rules
+**Stateful** return traffic is automatically                                  **Stateless** return traffic must be explicitly 
+allowed regardless of any rules                                            allowed by rules (ephemeral ports)
+All rules are evaluated before deciding                                Rules are evaluated in order 
+whether to allow traffic                                                         (lowest-highest) when deciding 
+                                            whether to allow traffic, first match wins
+Applies to an EC2 instance when specified                         Automatically applies to all EC2 instances
+by someone                                                                         in the subnet that it's associated with
+
+**VPC Peering**
+
+Privately connect two VPCs using AWS' network
+Make them behave as if they were in the same network
+Must not have overlapping CIDRs
+VPC Peering connection is NOT transitive (must ne established for each VPC that need to communicate with one another)
+
+You must update route tables in each VPC's subnets to ensure EC2 instances can communicate with each other
+
+You can create VPC Peering connection between VPCs in different AWS accounts/regions
+You can reference a security group in a peered VPC (works cross accounts - same region)
+
+ **VPC Endpoints**
+Every AWS service is publicly exposed (public URL)
+
+VPC Endpoints (powered by AWS Private Link) allows you to connect to AWS services using a **private network** instead of using the public internet
+
+They're redundant and scale horizontally.  They remove the need of IGW, NATGW, to access AWS services.
+
+In case of issues:
+Check DNS Setting Resolution in your VPC and the Route Table
+
+**Types of Endpoints**
+
+**Interface Endpoints (powered by PrivateLink)**
+
+Provisions in ENI (private IP address) as an entry point (must attach a Security Group)
+Supports most AWS services
+$ per hour + per GB of data processed
+
+**Gateway Endpoints** 
+Provisions a gateway and must be used as a target in a route table (does not use security groups)
+Supports both S3 and DynamoDB
+It is also FREE
+
+**Gateway or Interface Endpoint for S3?
+
+Gateway is most likely going to be preferred all the time at the exam
+Cost: Free for Gateway, $ for Interface Endpoint
+Interface Endpoint is preferred access is required from on-premises (Site to Site VPN or Direct Connect), a different VPC or a different region
+
+**VPC Flow Logs**
+
+Capture information about IP traffic going into your interfaces:
+VPC Flow Logs
+Subnet Flow Logs
+Elastic Network Interface (ENI) Flow Logs
+
+Helps to monitor & troubleshoot connectivity issues
+Flow logs data can go to S3, Cloud Watch Logs, and  Kinesis Data Firehose
+Captures network information from AWS managed interfaces too: ELB, RDS, ElastiCache, Redshift, Work Spaces, NATGW, Transit Gateway
+
+srcaddr & dstaddr - help identify problematic IP
+srcport & dstport - help identity problematic ports
+Action - success or failure of the request due to security Group / NACL
+Can be used for analytics on usage patterns, or malicious behavior
+Query VPC flow logs using Athena on S3 or ClourdWatch Logs Insights
+
+**VPC Flow Logs - Troubleshoot SG & NACL issues**
+
+
+**Incoming Requests**                                              **Outgoing Requests**
+Inbound REJECT=> NACL or SG                           Outbound REJECT-> NACL or SG
+Inbound ACCEPT, Outbound                                Outbound ACCEPT, Inbound REFECT=> NACL
+REJECT => NACL
+
+**Site to Site VPN, Virtual Private Gateway & Customer Gateway
+
+**Virtual Private Gateway (VGW)**
+VPN concentrator on the AWS side of the VPN connection
+VGW is created and attached to  the VPC from which you want to create the Site-to-Site VPN connection
+Possibility to customize the ASN (Autonomous System Number)
+**Customer Gateway (CGW)**
+Software application or physical device on customer side on the VPN connection
+
+**Customer Gateway device (On-premises)**
+What IP address to use?
+Public Internet-routable IP address for your Customer Gateway device
+If it's behind a NAT device that's enabled for NAT traversal (NAT-T), use the public IP address of the NAT device.
+
+**IMPORTANT** 
+enable **Route Propagation** for the Virtual Private Gateway in the route table tat is associated with your subnets
+
+If you need to ping your EC2 instances from on-premises, make sure you add the ICMP protocol on the inbound of your security groups
+
+**AWS VPN CloudHub**
+
+Provide secure communication between multiple sites, if you have multiple VPN connections
+Low-cost hub-and -spoke model for primary or secondary network connectivity between different locations (VPN only)
+It's VPN connection so it goes over the public internet
+To set it up connect multiple VPN connections on the same VGW, setup dynamic routing and configure route tables
+
+**Exam**
+To establish a site-to-site VPN connection between on-premises and AWS, you need to first create a customer gateway, then a virtual private gateway, then a virtual private gateway on AWS ,and then connect the the two using a site-to-site VPN connection.
+
+**Direct Connect (DX) & Direct Connect Gateway**
+
+Provides a dedicated **private** connection from a remote network to you VPC
+Dedicated connection must be a setup between your DC and AWS Direct Connect locations
+You need to setup a Virtual Private Gateway on you VPC
+Access public resources (S3) and private (EC2) pm same connection 
+
+**Use Cases**
+Increase bandwidth throughput - working with large data sets - lower cost
+More consistent network experience - applications using real-time data feeds
+Hybrid Environments (on-prem + cloud)
+Supports both IPv4 and IPv6
+
+**Direct Connect Gateway**
+
+If you want to setup a Direct Connect to one or more VPCs in many different regions (same account), you must use a Direct Connect Gateway
+
+**Direct Connect Connection Types**
+
+**Dedicated Connections:** from 1 Gbps to 400 Gbps
+Physical ethernet port dedicated to a customer
+Request made to AWS first, then completed by AWS Direct Connect Partners
+
+**Hosted Connections:** from 50 Mbps to 25 Gbps
+Connection requests are made via AWS Direct Connect Partners
+Capacity can be **added or removed on demand** 
+
+Lead times are often longer than 1 month to establish a new connection
+
+**Direct Connect - Encryption**
+
+Data in transit is not encrypted but is private
+AWS Direct Connect + VPN provides an IP sec-encrypted private connection
+Good for an extra level of security, but slightly more complex to put in place
+
+**Direct Connect - Resiliency (EXAM)**
+
+**High Resiliency for Critical Workloads**
+Multiple Direct Connects are setup if one goes down a backup is available.
+
+**Maximum Resiliency for Critical Workloads**
+
+Two Direct Connect Locations are setup
+Each Direct Connect Location will have two connections independent of one another to give you maximum resiliency.  It is achieved by using separate connections terminating on separate devices in more than one location.
+
+**Site-to-Site VPN connection as a backup**
+In case direct Connect fails, you can set up a backup Direct Connect connection (expensive), or a Site-to -Site VPN connection
+
+**Transit Gateway**
+
+For having transitive peering between thousands of VPC and on-premises, hub-and-spoke (star) connection
+Regional resource, can work cross-region
+Share cross-account using Resource Access Manager (RAM)
+You can peer Transit Gateway across regions
+Route Tables: limit which VPC can talk with other VPC
+Works with Direct Connect Gateway, VPN connections
+Supports **IP Multicast** (not supported by any other AWS service)
+
+**Transit Gateway: Site-to-Site VPN ECMP**
+
+**ECMP = Equal-cost multi-path routing**
+Routing strategy to allow to forward a packet over multiple best path
+**Use Case:** create multiple Site-to-Site VPN connections **to increase bandwidth of your connection to AWS** 
+
+**VPN to virtual private gateway**
+
+1X VPN = 1X VPC
+
+1X VPN = 1.25 Gbps
+
+**VPN to transit gateway**
+
+1X = 1X MANY VPCs
+
+1X = 2.5 GBPS (ECMP) - 2 tunnels used
+2X = 5.0 Gbps (ECPM)
+3X = 7.5 Gbps (ECMP)
+
+You can add more site-to-site VPN connections into transit gateway, to double or triple your throughputs.  You will have to pay for each GB of data going through the transit gateway.
+
+**Transit Gateway - Share Direct Connect**
+
+Your can share your direct connect connection between multiple accounts, using transit gateway

@@ -1,0 +1,154 @@
+Subnetting Practice Hasan Warren
+
+
+1. Convert 192 to binary - Answer: 110000000
+
+128   64  32  16  8  4  2  1  0
+
+1     1   0   0   0  0  0  0  0   
+
+
+2. Convert 00101101 to decimal.  Answer: 45
+
+128   64  32  16  8  4  2  1  0
+
+0     0   1   0   1  1  0  1
+
+32+8+4+1=45
+
+
+3. How many total addresses are in a /28? How many can you actually use in an AWS subnet that size?
+
+Answer: 16 IPs in /28  - 2^4  |  I can use 11   16-5=11
+
+
+4. The Class A private range is 10.0.0.0/8. What are its first and last addresses? Is 10.255.255.254 a private address? Is 11.0.0.1? Why or why not?
+
+Answer: 1st - 10.0.0.0/8  Last: 10.255.255.255   10.255.255.254 is a private address because it falls inside 10.0.0.0/8.  11.0.0.1/8 is not a private address because it falls outside 10.0.0.0/8
+
+
+5. Write the /20 subnet mask in dotted decimal. Show the mask in binary first.
+
+Answer: 
+
+128   64  32  16  8  4  2  1  0
+
+11111111 . 11111111 . 11110000 . 00000000
+   255   .    255   .    240   .    0
+
+
+6. Instance Address - 10.20.37.200/22
+
+Network Address of its subnet - 10.20.36.0  | 22/8=2 R6
+
+The Last Address - 10.20.39.255 | 36+4-1=39 The useable host run from 10.20.36.1 to 10.20.39.254 for 2^10 - 2 = 1,022 
+
+AWS Usable Range - 10.20.36.1 to 10.20.39.254
+
+How Many AWS Usable Addresses?  1,022
+
+
+7. VPC is 10.84.0.0/16
+
+The subnet is A. 10.84.4.0/22 - I was able to find this answer because of the hint (Hint: Two checks for each option. 1) Is it inside the VPC? Compare the first two octets. 2) Does it start on a valid boundary? A /22 must start on a third octet that's a multiple of 4; a /23 on a multiple of 2. For overlap, write the first and last address of each valid one)
+ 
+/22: mask 255.255.252.0, block size 256 − 252 = 4, the third octet must be 0, 4, 8, 12
+/23: mask 255.255.254.0, block size 256 − 254 = 2, the third octet must be 0, 2, 4, 6
+
+Yes the valid ones overlap.  
+
+10.84.4.0/22	10.84.4.0 (1st address)	10.84.7.255 (last address)
+10.84.6.0/23	10.84.6.0 (1st address)	10.84.7.255 (last address)
+
+
+8. 2^9= 512 | 32-9=23 /23
+
+
+9. FIXED, MY FIRST ATTEMPT WAS COMPLETLY INCORRECT
+
+
+2^3 = 8 | Borrow 3 host bits: 24 + 3 = /27 (mask 255.255.255.224).
+
+256 ÷ 8 = 32 addresses each. Also /27 leaves 32 − 27 = 5, 2^5
+
+I have to begin at 0 then add 32 each time.
+
+
+1       10.84.10.0/27	10.84.10.0	10.84.10.31
+2	10.84.10.32/27	10.84.10.32	10.84.10.63
+3	10.84.10.64/27	10.84.10.64	10.84.10.95
+4	10.84.10.96/27	10.84.10.96	10.84.10.127
+5	10.84.10.128/27	10.84.10.128	10.84.10.159
+6	10.84.10.160/27	10.84.10.160	10.84.10.191
+7	10.84.10.192/27	10.84.10.192	10.84.10.223
+8	10.84.10.224/27	10.84.10.224	10.84.10.255
+
+
+10. Subnet mask  is 255.255.255.224
+
+    
+    128   64  32  16  8  4  2  1  0
+      1    1   1   0  0  0  0  0  0 = 224  |  24+3=27  |  32-27=5  | 2^5=32-5 (reserved AWS addresses) = 27
+
+
+11. FIXED
+
+Public	200 + 5 (AWS) = 205	    /25: 128 − 5 = 123 usable ips	/24: 256 − 5 = 251 usable ips
+Private	1,000 + 5 (AWS) = 1,005     /23: 512 − 5 = 507 usable ips	/22: 1,024 − 5 = 1,019 usable ips
+
+FIXED
+
+Subnet	        AZ	CIDR	        First address	Last address
+Public 1	A	10.50.0.0/24	10.50.0.0	10.50.0.255
+Public 2	B	10.50.1.0/24	10.50.1.0	10.50.1.255
+Public 3	C	10.50.2.0/24	10.50.2.0	10.50.2.255
+Private 1	A	10.50.16.0/22	10.50.16.0	10.50.19.255
+Private 2	B	10.50.20.0/22	10.50.20.0	10.50.23.255
+Private 3	C	10.50.24.0/22	10.50.24.0	10.50.27.255
+Private 4	A	10.50.28.0/22	10.50.28.0	10.50.31.255
+Private 5	B	10.50.32.0/22	10.50.32.0	10.50.35.255
+Private 6	C	10.50.36.0/22	10.50.36.0	10.50.39.255
+
+Every subnet starts with 10.50
+
+The following numbers are multiples of 4 (16, 20, 24, 28, 32, and 36). There are no overlaps.  The public subnets end at address 10.50.2.255, the private addresses begin at 10.50.16.0.
+
+
+12. FIXED
+
+Destination	10.20.0.0/16	10.30.0.0/16	0.0.0.0/0	Route used	Target
+a) 10.20.22.81	Match	         No	         Match	       10.20.0.0/16	local
+b) 10.30.4.4	No	         Match	         Match	       10.30.0.0/16	pcx-0abc
+c) 8.8.8.8	No	         No	         Match	       0.0.0.0/0	igw-0abc
+d) 10.99.0.5	No	         No	         Match	       0.0.0.0/0	igw-0abc
+
+Why doesn't 10.20.22.81 go to the Internet Gateway?
+
+It matches both 10.20.0.0/16 and 0.0.0.0/0, but /16 is more specific than /0, so the local route wins and the packet stays inside the VPC. The /16 requires the first 16 bits to match, while the /0 requires none. That makes 0.0.0.0/0 the default route, used only when nothing more specific matches. The order of the routes in the table doesn't matter.
+
+What really happens to the packet in d)?
+
+The route table sends it to the Internet Gateway, but it's dropped and never reaches 10.99.0.5. That address is in the RFC 1918 range 10.0.0.0/8, and private addresses aren't routed on the public internet. Many separate networks use the same 10.x addresses, so internet routers have no single place to send it.
+
+The sender would typically see the connection time out. A matching route therefore only tells you where the packet goes next, not that it will arrive.
+
+If 10.99.0.5 were in another network you needed to reach, you'd add a more specific route, such as 10.99.0.0/16 to a peering connection or transit gateway. The other side would also need a route back.
+
+
+13. FIXED
+
+Option	        Second octet	Binary	       First 4 bits	Result
+a) 10.20.0.0/16	      20	0001 0100	0001	         Safe
+b) 10.8.0.0/16	       8	0000 1000	0000	         Overlaps
+c) 10.15.0.0/16	      15	0000 1111	0000	         Overlaps
+d) 10.16.0.0/12	      16	0001 0000	0001	         Safe (no overlap)
+
+
+Choices B and C are both entirely inside the office range, since 8 and 15 fall between 0 and 15. Choice C is the last /16 in the office range: 10.15.255.255 is the office's final address.
+
+Choice D starts at the very next address, 10.16.0.0, and runs to 10.31.255.255. The two blocks are adjacent but don't overlap.
+
+
+
+
+
