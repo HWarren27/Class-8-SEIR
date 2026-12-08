@@ -1,20 +1,30 @@
-Network Architecture Hasan
+NETWORK ARCHITECTURE — Hasan Warren
+Designed for region: us-east-1
+Availability Zones:  us-east-1a, us-east-1b, us-east-1c
 
-Your Network: 10.180.0.0/16
+VPC
+  Name:        Red Dwarf 2-vpc
+  CIDR:        10.180.0.0/16
 
-Public
+Public Subnet
 A. 10.180.1.0/24
 B. 10.180.2.0/24
 C. 10.180.3.0/24
 
-Private 1
+
+Private Subnet 1
 A. 10.180.11.0/24
 B. 10.180.12.0/24
 C. 10.180.13.0/24
 
-Private 2
+Private Subnet 2
 A. 10.180.21.0/24
 B. 10.180.22.0/24
 C. 10.180.23.0/24
 
-Region: us-east-1
+
+
+WHY I DESIGNED IT THIS WAY
+
+The network was designed this way so it could be unique.  I also did not want the cidr blocks to overlap one another, so they could be utilized for future projects.  
+This design was also chosen so more subnets could be made without having to make another cidr block.  I wanted to design my cidr with the example in mind to greatly reduce my chances building a misaligned or malformed cidr block.  The final reason for the chosen design of my cidr block was to reduce the chances of making the same design as my peers.

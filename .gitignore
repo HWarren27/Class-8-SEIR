@@ -52,4 +52,8 @@ terraform.rc
 rpm_packages/
 *.zip
 
+<<<<<<< HEAD
 venv/
+=======
+venv/
+>>>>>>> bf853d881e0935da2dd1852fdf3145bf40c62d50
